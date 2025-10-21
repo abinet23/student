@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Students - Student Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .import-container {
+            max-width: 800px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        .import-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .import-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .import-header p {
+            color: #6c757d;
+        }
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .file-input-wrapper input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px dashed #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #f8f9fa;
+        }
+        .csv-format {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+        .csv-format code {
+            display: block;
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+        .btn-download {
+            background: #28a745;
+            color: white;
+        }
+        .btn-download:hover {
+            background: #218838;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 10px 0;
+            color: #667eea;
+        }
+        @media (max-width: 768px) {
+            .import-container {
+                margin: 20px;
+                padding: 20px;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .action-buttons button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="import-container">
+        <div class="import-header">
+            <h1>Import Students</h1>
+            <p>Upload CSV files to import multiple student records</p>
+        </div>
+
+        <div class="import-section">
+            <form id="importForm" onsubmit="importStudents(event)">
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept=".csv" required>
+                    <div class="loading" id="loadingIndicator">⏳ Processing... Please wait</div>
+                </div>
+                
+                <div class="csv-format">
+                    <strong>CSV Format Requirements:</strong>
+                    <p>Your CSV file should have the following columns (with header row):</p>
+                    <code>firstname,lastname,date_of_birth,email,phone,gender</code>
+                    
+                    <p style="margin-top: 15px;"><strong>Example:</strong></p>
+                    <code>abinet,setu,2000-05-15,ab@example.com,+2519456789,Male
+kidy,king,2001-08-22,kidy@example.com,+251456789,Female</code>
+                    
+                    <p style="margin-top: 15px; color: #dc3545;">
+                        <strong>Important Notes:</strong><br>
+                        • Date format must be YYYY-MM-DD<br>
+                        • Gender must be Male, Female, or Other<br>
+                        • First name, last name, and date of birth are required<br>
+                        • Students must be at least 18 years old<br>
+                        • No duplicate first and last names allowed<br>
+                        • File must be UTF-8 encoded
+                    </p>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="submit" class="btn-primary" id="submitBtn">Import Students</button>
+                    <button type="button" onclick="downloadTemplate()" class="btn-download">Download CSV Template</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="back-link">
+            <a href="index.html">← Back to Student List</a>
+        </div>
+    </div>
+
+    <script>
+        function importStudents(event) {
+            event.preventDefault();
+            
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            
+            if (!file) {
+                alert('Please select a CSV file');
+                return;
+            }
+            
+            // Validate file type
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                alert('Please select a CSV file (.csv)');
+                return;
+            }
+            
+            // Validate file size (10MB max)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size must be less than 10MB');
+                return;
+            }
+            
+            // Show confirmation for validation
+            if (!confirm('The system will validate:\n• Students must be 18+ years old\n• No duplicate names allowed\n• Required fields must be filled\n\nContinue with import?')) {
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Importing...';
+            loadingIndicator.style.display = 'block';
+            
+            fetch('import', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                if (data.startsWith('success:')) {
+                    const message = data.substring(8);
+                    alert('✅ ' + message);
+                    window.location.href = 'index.html';
+                } else if (data.startsWith('error:')) {
+                    const error = data.substring(6);
+                    alert('❌ ' + error);
+                } else {
+                    alert('❌ Unexpected response from server');
+                }
+            })
+            .catch(error => {
+                console.error('Error importing students:', error);
+                alert('❌ Error importing students. Please check console for details.');
+            })
+            .finally(() => {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Import Students';
+                loadingIndicator.style.display = 'none';
+            });
+        }
+        
+        function downloadTemplate() {
+            const csvContent = `firstname,lastname,date_of_birth,email,phone,gender
+John,Doe,2000-05-15,john@example.com,+1234567890,Male
+Jane,Smith,2001-08-22,jane@example.com,+1234567891,Female
+Michael,Brown,1999-12-10,michael@example.com,+1234567892,Male
+Emily,Davis,2002-03-25,emily@example.com,+1234567893,Female`;
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'student_import_template.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+        
+        // File input change handler
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                console.log('File selected:', file.name, 'Size:', (file.size / 1024).toFixed(2) + 'KB');
+            }
+        });
+    </script>
+</body>
+</html>

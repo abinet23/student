@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 5px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Database Connection Test</h1>
+        
+        <div class="info">
+            <strong>Purpose:</strong> This page will test your database connection and verify the students table structure.
+        </div>
+        
+        <p>Click the button below to run the database test:</p>
+        
+        <a href="test-db" class="btn">Run Database Test</a>
+        <a href="index.html" class="btn" style="background: #6c757d;">Back to Student Management</a>
+        
+        <h2>What This Test Checks:</h2>
+        <ul>
+            <li>Database connection status</li>
+            <li>Students table existence</li>
+            <li>Table structure and columns</li>
+            <li>Current record count</li>
+            <li>Test insert operation</li>
+        </ul>
+        
+        <h2>If Test Fails:</h2>
+        <ol>
+            <li>Check that MySQL is running</li>
+            <li>Verify database credentials in DatabaseConnection.java</li>
+            <li>Run the database creation script: scripts/01_create_database.sql</li>
+            <li>Check server console logs for detailed error messages</li>
+        </ol>
+    </div>
+</body>
+</html>
